@@ -1,53 +1,41 @@
-# OpenCode Configuration
+# OpenCode Test Repository
 
-This directory contains the OpenCode configuration settings and credentials.
+A throwaway repository for testing the GitHub MCP integration in OpenCode.
 
-## Repository Structure
+## Status
 
-| File | Purpose |
-|---|---|
-| `opencode.json` | MCP server configuration — where plugins/integrations are registered |
-| `service.json` | Service credentials (currently stores a GitHub PAT) |
-| `AGENTS.md` | Agent guidance — conventions and instructions for working with this config |
-| `github-output.txt` | Output from GitHub MCP server operations |
-| `github-error.txt` | Error logs from GitHub MCP server operations |
+The GitHub MCP server is connected and working. It runs as a **remote** server at
+`https://api.githubcopilot.com/mcp/` and authenticates with OAuth through a
+pre-registered GitHub OAuth App (GitHub's endpoint does not support dynamic
+client registration).
 
-## MCP Server Configuration
+## Configuration
 
-The `opencode.json` file configures two MCP servers:
+The local `opencode.json` registers the server like this:
 
-### Browse Server
-- **Name**: `browse`
-- **Type**: local
-- **Command**: `C:\Users\aliya\.local\bin\browse.exe mcp`
-- **Pooling**: Enabled
-- **Environment**: `OPENCODE_BROWSER_RUNTIME=auto-update`
+```json
+{
+  "mcp": {
+    "servers": {
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": {
+          "client_id": "<oauth-app-client-id>",
+          "client_secret": "{env:GITHUB_MCP_CLIENT_SECRET}",
+          "redirect_uri": "http://127.0.0.1:19877/callback"
+        }
+      }
+    }
+  }
+}
+```
 
-### GitHub Server
-- **Name**: `github`
-- **Type**: local
-- **Command**: `C:\Users\aliya\.local\bin\github-mcp.exe mcp`
-- **Pooling**: Enabled
-- **Environment variables**:
-  - `GITHUB_PERSONAL_TOKEN` — GitHub Personal Access Token for authentication
-  - `OPENCODE_GITHUB_LOG_LEVEL` — log level setting (set to `"info"`)
-
-## Credentials
-
-The `service.json` file contains sensitive credentials:
-- **GitHub PAT**: stored securely (do not commit to version control)
-
-**Important**: If sharing this configuration, rotate the GitHub PAT immediately.
-
-## Setup & Usage
-
-1. Ensure the MCP server executables exist at the specified paths
-2. Set required environment variables as documented in `opencode.json`
-3. Do not share `service.json` containing credentials
-4. Refer to `AGENTS.md` for agent-specific conventions and guidance
+The OAuth App's **Authorization callback URL** must match `redirect_uri` exactly.
 
 ## Notes
 
-- The GitHub MCP server is currently not functional — the executable may be missing
-- The `browse` server is always present and functional
-- Connection pooling is enabled for both servers to share MCP connections
+- This repository exists for testing only; nothing here is production code.
+- Never commit the OAuth client secret. Use `{env:NAME}` substitution so the
+  value stays out of the file.
+- Tools are used through OpenCode's Code Mode, e.g. `tools.github.get_me()`.
